@@ -1,0 +1,12 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {validateManifest} from "../services/core/manifest.mjs";
+import {estimateSavings} from "../services/core/savings.mjs";
+import {evaluateReadiness} from "../services/core/readiness.mjs";
+import {verifyUser} from "../services/identity/verify-user.mjs";
+const manifest={"version":"1.0","application":"Example","connector":{"health":"/api/health","events":"/api/events"},"capabilities":["checkout"]};
+const checks={"identity":{"status":"passed","evidence":"verified"},"repository":{"status":"passed","evidence":"verified"},"manifest":{"status":"passed","evidence":"verified"},"deployment":{"status":"passed","evidence":"verified"},"stripe":{"status":"passed","evidence":"verified"},"checkout":{"status":"passed","evidence":"verified"},"eventDelivery":{"status":"passed","evidence":"verified"}};
+test("manifest validation",()=>{assert.equal(validateManifest(manifest).application,"Example");assert.throws(()=>validateManifest({...manifest,connector:{health:"//evil.test",events:"/api/events"}}));assert.throws(()=>validateManifest({...manifest,capabilities:["checkout","checkout"]}));assert.throws(()=>validateManifest({...manifest,secret:"x"}));});
+test("savings",()=>assert.equal(estimateSavings({volumeCents:1000000,transactionCount:200,achCount:100,monthlyFeeCents:999}).netSavingsCents,12501));
+test("readiness",()=>{assert.equal(evaluateReadiness({mode:"sandbox",checks:{}}).status,"blocked");assert.equal(evaluateReadiness({mode:"sandbox",checks}).status,"running");assert.equal(evaluateReadiness({mode:"live",checks}).status,"blocked");assert.equal(evaluateReadiness({mode:"sandbox",checks:{...checks,checkout:{status:"passed",evidence:"simulated"}}}).status,"blocked");});
+test("identity",async()=>{const base={url:"https://example.supabase.co",publishableKey:"test",fetcher:async()=>({ok:true,json:async()=>({id:"11111111-1111-4111-8111-111111111111",app_metadata:{provider:"github"}})})};assert.equal((await verifyUser("Bearer mock.token",base)).id,"11111111-1111-4111-8111-111111111111");await assert.rejects(verifyUser("Bearer mock.token",{...base,fetcher:async()=>({ok:true,json:async()=>({id:"11111111-1111-4111-8111-111111111111",app_metadata:{provider:"email"},user_metadata:{provider:"github"}})})}),/UNAUTHENTICATED/);await assert.rejects(verifyUser("Bearer mock.token",{}),/AUTH_NOT_CONFIGURED/);});
