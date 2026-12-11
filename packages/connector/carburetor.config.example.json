@@ -1,0 +1,12 @@
+{
+  "version": "1.0",
+  "application": "Example web application",
+  "connector": {
+    "health": "/api/payments/health",
+    "events": "/api/payment-events"
+  },
+  "capabilities": [
+    "checkout",
+    "subscriptions"
+  ]
+}
