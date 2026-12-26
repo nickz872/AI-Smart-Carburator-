@@ -15,3 +15,15 @@ Auth checks are configuration probes, not actual login proof. A passing result d
 The proposed Spark callback and patch are deliberately not applied: inline script conflicts with script-src 'self'; appended allowlist entries break sorted equality; additional browser bundle and generated public configuration are missing. Gemini should deliver external bundled JS using a pinned SDK, exact Supabase origin in connect-src, a sorted allowlist, exact callback redirect and genuine session verification. Use only publishable configuration in public output. No secrets in any repository, including private ones. Stripe return pages belong to the connected client application or sandbox fixture, not necessarily the orchestration app. Keep live payments disabled.
 
 Owner tasks: Nicolas registers OAuth, enables GitHub provider, sets canonical Site URL and exact callback, and decides repository privacy. Gemini builds auth workspace. Claude builds transaction persistence and sandbox routes. Perplexity reviews. This branch changes no provider settings or production code.
+
+## Offline regression checks
+
+Run `node scripts/check-public.mjs` and `node --test tests/*.test.mjs` on Node 24.
+The CLI tests read the checked-in HTML, CSS, JavaScript and header configuration.
+All HTTP responses are simulated, including HSTS, callback and provider responses.
+The static demo can pass the default checks while warning about the missing callback.
+The same demo must fail when authentication is required. Combining both flags
+runs the full deployment and auth checks. The fixture with an enabled callback
+demonstrates the expected checks for a future auth build.
+
+A live HTTP run, a genuine OAuth round trip and the CI activation decision remain separate.
